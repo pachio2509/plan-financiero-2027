@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tablero 2027</title>
+<!-- PARA LA IA: cambia SOLO el contenido de DATOS (JSON). No toques el resto del archivo. -->
+<script type="application/json" id="DATOS">
+{
+  "empresa": "",
+  "ejemplo": false,
+  "metas": [
+    {"nombre": "", "meta": 0, "inicio": 0, "limite": "2027-12-31", "acciones": []},
+    {"nombre": "", "meta": 0, "inicio": 0, "limite": "2027-12-31", "acciones": []},
+    {"nombre": "", "meta": 0, "inicio": 0, "limite": "2027-12-31", "acciones": []}
+  ],
+  "semanas": []
+}
+</script>
+<style>
+:root{--ink:#1c1b19;--sub:#6d675c;--ln:#dcd7ca;--bg:#f6f3ec;--ye:#FFE14D;--ok:#23703f;--casi:#8a5a00;--mal:#b3261e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Inter Tight",Inter,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 18px 60px}h1{font-size:34px;line-height:1.1;letter-spacing:-.03em;margin:0}h2{font-size:21px;letter-spacing:-.02em;margin:40px 0 12px}
+header p{margin:6px 0 0;color:var(--sub)}.hoy{margin:22px 0 0;font-size:21px;font-weight:700;letter-spacing:-.01em;line-height:1.35}.hoy mark{background:var(--ye);padding:0 .2em;color:inherit}
+.metas{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:22px}.meta{background:#fff;padding:20px;border-top:5px solid var(--c)}
+.meta h3{margin:0;font-size:18px;line-height:1.25;min-height:2.5em}.num{font-size:36px;font-weight:800;letter-spacing:-.04em;margin-top:8px;font-variant-numeric:tabular-nums}.de{color:var(--sub);font-size:15px}
+.st{display:inline-block;color:var(--c);font-weight:700;margin-top:10px}.barra{position:relative;height:16px;background:#ece8dd;margin-top:26px}.barra i{position:absolute;inset:0 auto 0 0;background:var(--c)}.barra b{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink)}.barra span{position:absolute;top:-25px;font-size:12px;color:var(--sub);white-space:nowrap}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:16px 0 0;font-size:15px}dt{color:var(--sub)}dd{margin:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.meta ol{margin:14px 0 0;padding:12px 0 0 20px;border-top:1px solid var(--ln);font-size:15px}
+.caja{background:#fff;padding:20px}.fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;align-items:end}label{display:block;font-size:14px;font-weight:600}input,select{width:100%;margin-top:5px;padding:11px;font:inherit;border:1px solid #a9a392;background:#fff;color:var(--ink);border-radius:4px}
+button{font:inherit;font-weight:700;padding:12px 18px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;border-radius:4px;cursor:pointer}button.s{background:transparent;color:var(--ink)}:focus-visible{outline:3px solid #2b6cb0;outline-offset:2px}.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.tabla{overflow-x:auto;background:#fff}table{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}th,td{padding:11px 14px;text-align:right;border-bottom:1px solid var(--ln)}th{font-size:14px}th:first-child,td:first-child{text-align:left}td.r{color:var(--mal);font-weight:700}
+.nota{color:var(--sub);font-size:14px;margin-top:14px}#msg{min-height:1.5em;margin:10px 0 0;font-weight:600}details{margin-top:14px;background:#fff;padding:16px 20px}summary{cursor:pointer;font-weight:700}.ed{border-top:1px solid var(--ln);padding:14px 0}
+</style></head><body><main>
+<header><h1 id="tit"></h1><p id="sub"></p></header><p class="hoy" id="hoy"></p><section class="metas" id="metas" aria-label="Tus tres metas"></section>
+<h2>Anota tu semana</h2><form class="caja" id="fs"><div class="fila" id="cs"></div><div class="btns"><button>Guardar semana</button></div><p id="msg" role="status"></p></form>
+<h2>Semana por semana</h2><div class="tabla"><table id="tb"></table></div>
+<details id="ed"><summary>Cambiar mis metas</summary><form id="fm"></form></details>
+<div class="btns"><button class="s" id="cp" type="button">Copiar mis datos para la IA</button><button class="s" id="dl" type="button">Descargar mi tablero al día</button></div>
+<p class="nota">Lo que anotes puede perderse al cerrar esta página: descarga tu tablero al día o copia tus datos a tu chat. "Lo que tocaba" reparte la meta en partes iguales por semana. Es una guía para decidir, no sustituye a tu contador.</p>
+</main><script>
+(()=>{"use strict";
+const S=864e5*7,INI=Date.UTC(2027,0,4),$=q=>document.querySelector(q),nodo=$("#DATOS"),original=nodo.textContent.trim();
+let D=JSON.parse(original);const LL="tablero2027:"+original.length+":"+[...original].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7);
+try{const g=localStorage.getItem(LL);if(g)D=JSON.parse(g)}catch(e){}
+const guarda=()=>{try{localStorage.setItem(LL,JSON.stringify(D))}catch(e){}};
+const n=v=>{const x=typeof v==="number"?v:parseFloat(String(v??"").replace(/[^0-9.\-]/g,""));return Number.isFinite(x)?x:0};
+const m=v=>(v<0?"−":"")+"$"+Math.abs(Math.round(v)).toLocaleString("es-MX");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f=(d,o)=>new Date(d).toLocaleDateString("es-MX",{timeZone:"UTC",day:"numeric",month:"short",...o});
+const lun=k=>f(INI+(k-1)*S),totSem=l=>{const t=Date.parse(l+"T00:00:00Z");return Number.isFinite(t)?Math.min(52,Math.max(1,Math.floor((t-INI)/S)+1)):52};
+const ult=()=>D.semanas.reduce((a,s)=>Math.max(a,s.semana),0);
+function calc(x,i){const T=totSem(x.limite),u=ult(),k=Math.min(u,T),falta0=n(x.meta)-n(x.inicio),av=D.semanas.reduce((a,s)=>a+n(s.avance[i]),0),va=n(x.inicio)+av,toca=n(x.inicio)+falta0*k/T,falta=Math.max(0,n(x.meta)-va),q=T-u;
+ const r=falta0*k/T>0?av/(falta0*k/T):1;let e="ok",t="Vas bien";
+ if(falta===0&&n(x.meta)>0)t="Meta cumplida";else if(!u){e="cero";t="Falta tu primera semana"}else if(q<=0){e="mal";t="Se venció la fecha"}else if(r<.85){e="mal";t="Vas atrás"}else if(r<1){e="casi";t="Vas un poco abajo"}
+ return{T,u,va,toca,falta,q,e,t,base:falta0/T,req:q>0?falta/q:falta}}
+const COL={ok:"var(--ok)",casi:"var(--casi)",mal:"var(--mal)",cero:"var(--sub)"};
+function pinta(){const u=ult(),R=D.metas.map(calc),listo=D.metas.some(x=>n(x.meta)>0);
+ $("#tit").textContent=(D.empresa||"Mi empresa")+": tablero 2027";$("#sub").textContent=(D.ejemplo?"Empresa y cifras de ejemplo. ":"")+(u?`Hasta la semana ${u} (${lun(u)})`:"Todavía no anotas ninguna semana");
+ const peor=R.map((r,i)=>({r,i})).filter(o=>o.r.e==="mal"&&n(D.metas[o.i].meta)>0).sort((a,b)=>(a.r.va-a.r.toca)/n(D.metas[a.i].meta)-(b.r.va-b.r.toca)/n(D.metas[b.i].meta))[0];
+ $("#hoy").innerHTML=!listo?"Empieza por escribir tus tres metas en “Cambiar mis metas”.":!u?"Anota tu primera semana y aquí te digo cómo vas.":peor?`Esta semana, primero: <mark>${esc(D.metas[peor.i].nombre)}</mark>. Te faltan ${m(Math.max(0,peor.r.toca-peor.r.va))} para estar al corriente.`:"Ninguna meta va muy atrás. Sigue igual esta semana.";
+ $("#metas").innerHTML=D.metas.map((x,i)=>{const r=R[i],p=v=>n(x.meta)>0?Math.min(100,Math.max(0,v/n(x.meta)*100)):0,pt=p(r.toca);return`<article class="meta" style="--c:${COL[r.e]}"><h3>${esc(x.nombre||"Meta "+(i+1))}</h3><div class="num">${m(r.va)}</div><div class="de">de ${m(n(x.meta))}, para el ${f(Date.parse(x.limite+"T00:00:00Z"),{year:"numeric"})}</div><div class="st">${r.t}</div><div class="barra" role="img" aria-label="Llevas ${Math.round(p(r.va))}% y tocaba ${Math.round(pt)}%"><i style="width:${p(r.va)}%"></i><b style="left:${pt}%"></b><span style="${pt>70?`right:${100-pt}%`:`left:${pt}%`}">Lo que tocaba</span></div><dl><dt>Tocaba llevar</dt><dd>${m(r.toca)}</dd><dt>Te falta</dt><dd>${m(r.falta)}</dd><dt>Desde ahora, por semana</dt><dd>${m(r.req)}</dd><dt>Semanas que quedan</dt><dd>${Math.max(0,r.q)}</dd></dl>${(x.acciones||[]).length?`<ol>${x.acciones.map(a=>`<li>${esc(a)}</li>`).join("")}</ol>`:""}</article>`}).join("");
+ const sig=Math.min(52,u+1);$("#cs").innerHTML=`<label>Semana<select name="k">${Array.from({length:52},(_,k)=>`<option value="${k+1}"${k+1===sig?" selected":""}>${k+1}, del ${lun(k+1)}</option>`).join("")}</select></label>`+D.metas.map((x,i)=>`<label>${esc(x.nombre||"Meta "+(i+1))}<input name="a${i}" inputmode="decimal" placeholder="$0"></label>`).join("");
+ $("#tb").innerHTML=`<thead><tr><th scope="col">Semana</th>${D.metas.map((x,i)=>`<th scope="col">${esc(x.nombre||"Meta "+(i+1))}</th>`).join("")}</tr></thead><tbody>`+([...D.semanas].sort((a,b)=>b.semana-a.semana).map(s=>`<tr><td>${s.semana}, del ${lun(s.semana)}</td>${D.metas.map((x,i)=>`<td class="${n(s.avance[i])<R[i].base*.85&&s.semana<=R[i].T?"r":""}">${m(n(s.avance[i]))}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="4">Aquí aparecen tus semanas.</td></tr>`)+"</tbody>";
+ $("#fm").innerHTML=`<div class="ed"><label>Empresa<input name="emp" value="${esc(D.empresa)}"></label></div>`+D.metas.map((x,i)=>`<div class="ed fila"><label>Meta ${i+1}<input name="n${i}" value="${esc(x.nombre)}"></label><label>Cuánto es<input name="t${i}" inputmode="decimal" value="${n(x.meta)||""}"></label><label>Cuánto llevabas al empezar<input name="i${i}" inputmode="decimal" value="${n(x.inicio)}"></label><label>Para cuándo<input name="l${i}" type="date" min="2027-01-04" max="2027-12-31" value="${esc(x.limite)}"></label></div>`).join("")+`<div class="btns"><button>Guardar metas</button></div>`;if(!listo)$("#ed").open=true}
+const di=t=>{$("#msg").textContent=t};
+$("#fs").onsubmit=e=>{e.preventDefault();const d=new FormData(e.target),k=+d.get("k"),v=D.metas.map((_,i)=>d.get("a"+i).trim());if(v.every(x=>!x))return di("Escribe al menos un avance. Si no hubo, pon 0.");D.semanas=D.semanas.filter(s=>s.semana!==k).concat({semana:k,avance:v.map(n)}).sort((a,b)=>a.semana-b.semana);guarda();pinta();di(`Semana ${k} guardada.`)};
+$("#fm").onsubmit=e=>{e.preventDefault();const d=new FormData(e.target);D.empresa=d.get("emp");D.metas=D.metas.map((x,i)=>({...x,nombre:d.get("n"+i),meta:n(d.get("t"+i)),inicio:n(d.get("i"+i)),limite:d.get("l"+i)||"2027-12-31"}));guarda();pinta();$("#ed").open=false};
+$("#cp").onclick=async()=>{const t=JSON.stringify(D,null,1);try{await navigator.clipboard.writeText(t);di("Datos copiados. Pégalos en tu chat.")}catch(e){prompt("Copia tus datos:",t)}};
+const base=document.documentElement.cloneNode(true);
+$("#dl").onclick=()=>{const c=base.cloneNode(true);c.querySelector("#DATOS").textContent="\n"+JSON.stringify(D,null,1).replace(/</g,"\\u003c")+"\n";const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["<!doctype html>\n"+c.outerHTML],{type:"text/html"}));a.download="tablero-2027.html";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2e3)};
+pinta()})();
+</script></body></html>
